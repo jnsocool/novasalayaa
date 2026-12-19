@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOVA SALAYA</title>
+<meta name="claude:search" content="A community web platform prototype for monitoring nicotine risk factors in a Thai community, with four screens: a surveillance map of community shops and environmental risk spots, an anonymous reporting and youth activities portal, a back-office case management system, and a core-team meeting and KPI audit dashboard. Thai-language interface with navy headers, teal accents and orange risk markers, like a municipal civic-tech dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--navy:#1f2d3d;--navy2:#2b3a4b;--teal:#3c9a8b;--teal2:#2f7f72;--green:#2e9a57;--orange:#ef7a1f;--yellow:#f4b41a;--blue:#2f6fd6;--bg:#eef1f4;--card:#fff;--line:#d9dee4;--ink:#1d2733;--mute:#5b6775}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Sarabun,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:1320px;margin:0 auto;padding:16px}
+.page{display:none;background:var(--card);box-shadow:0 2px 14px #0001;border-radius:4px;overflow:hidden}
+.page.on{display:block}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
+.btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;font-size:13px}
+.btn:hover{background:#f3f6f8}
+.foot{background:var(--navy);color:#fff;text-align:center;font-size:13px;padding:12px 16px}
+.bar{height:8px;background:#e5e9ee;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;background:var(--teal)}
+</style>
+</head>
+<body>
+
+<style>
+nav.top{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff}
+nav.top .in{max-width:1320px;margin:0 auto;display:flex;gap:6px;padding:8px 16px;overflow-x:auto;align-items:center}
+nav.top b{margin-right:10px;white-space:nowrap;letter-spacing:.5px}
+nav.top b,nav.top a{flex:none}nav.top a{color:#cfe1dc;text-decoration:none;white-space:nowrap;padding:8px 12px;border-radius:6px;font-size:14px}
+nav.top a.on{background:var(--teal);color:#fff}
+</style>
+<nav class="top" aria-label="หน้าหลัก"><div class="in">
+<b>NOVA SALAYA</b>
+<a href="#map" data-p="map">1 · แผนที่เฝ้าระวัง</a>
+<a href="#portal" data-p="portal">2 · แจ้งเบาะแส &amp; กิจกรรม</a>
+<a href="#backoffice" data-p="backoffice">3 · ระบบหลังบ้าน</a>
+<a href="#coreteam" data-p="coreteam">4 · Core Team &amp; KPI</a>
+</div></nav>
+
+<div class="wrap">
+
+<!-- ============ PAGE 1: MAP ============ -->
+<style>
+.h1{background:var(--navy);color:#fff;padding:22px 28px;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-start}
+.h1 h1{margin:0;font-size:38px;line-height:1.05;font-family:"Noto Sans Thai",Sarabun;letter-spacing:.5px}
+.h1 p{margin:6px 0 0;color:#dfe7ee}
+.h1 .sub2{font-weight:600}.h1 .sub2 span{font-weight:400;color:#aeb9c4}
+.safe{background:#e9f7ef;color:#1d6b3e;border:2px solid #9ad3b0;border-radius:10px;padding:6px 14px;font-weight:700;display:inline-flex;gap:8px;align-items:center}
+.loc{text-align:right;margin-top:8px;font-weight:600}
+.m-body{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0}
+.m-left{padding:18px 26px}
+.m-left h2{margin:0 0 10px;font-size:20px}
+.mapbox{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.mapbox img{display:block;width:100%;height:auto}
+.hs{position:absolute;width:6%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:0;background:transparent}
+.hs:hover,.hs.on{box-shadow:0 0 0 4px #ef7a1fcc,0 0 18px #ef7a1f}
+.hs.shop:hover,.hs.shop.on{box-shadow:0 0 0 4px #2e9a57cc,0 0 18px #2e9a57}
+.ins{position:absolute;border-radius:5px;overflow:hidden;box-shadow:0 0 0 2px #fff}.ins img{width:100%;height:100%;object-fit:cover;display:block}.ins .ai{font-size:8px;padding:2px 3px;right:2px;bottom:2px}@media(max-width:600px){.ins .ai{display:none}}.ai{position:absolute;right:3px;bottom:3px;background:#1f2d3dd9;color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 5px;border-radius:4px}
+.pdpa{margin:10px 0 0;font-size:13px;color:#3d4955;background:#fff7e6;border:1px solid #f1d199;border-radius:8px;padding:8px 12px}
+.maptog{display:flex;gap:8px;margin:10px 0 0;flex-wrap:wrap}
+.maptog button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.m-right{background:#f6f8fa;border-left:1px solid var(--line)}
+.tabs2{display:flex;gap:6px;padding:12px 16px 0;justify-content:flex-end}
+.tabs2 button{border:0;border-radius:8px 8px 0 0;padding:9px 16px;font-weight:700;background:#5d6b7a;color:#fff}
+.tabs2 button.on{background:var(--orange)}
+.rep{padding:14px 16px;border-top:3px solid var(--orange)}
+.rep h3{margin:0;font-size:15px}.rep .s{margin:0 0 10px;font-size:14px;color:var(--mute)}
+.spot{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:8px;width:100%;text-align:left}
+.spot.on{border-color:var(--orange);box-shadow:0 0 0 2px #ef7a1f55}
+.spot .ph{display:block;background:#e5e9ee;position:relative;width:96px;aspect-ratio:4/3;border-radius:6px;overflow:hidden;align-self:start}.spot .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.spot em{display:block;font-style:normal;font-size:11.5px;color:#a35a00;margin-top:2px}
+.spot b{font-size:14px;display:block;line-height:1.3}
+.spot small{display:block;font-size:12.5px;color:#3d4955;line-height:1.4}
+.tot{font-size:13px;font-weight:600;border-top:1px solid var(--line);padding-top:8px}
+.lg{display:grid;gap:4px;font-size:13px;margin-top:8px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+@media(max-width:900px){.m-body{grid-template-columns:1fr}.m-right{border-left:0;border-top:1px solid var(--line)}.h1 h1{font-size:30px}.loc{text-align:left}}
+</style>
+<section class="page" id="p-map">
+<div class="h1">
+ <div><h1>NOVA SALAYA</h1>
+ <p>ระบบบริหารจัดการและเฝ้าระวังปัจจัยเสี่ยงด้านนิโคตินแบบบูรณาการระดับชุมชน | ชุมชนสาลวัน ต.ศาลายา</p>
+ <p class="sub2">Community Web-based Management Platform <span>(Prototype Demo)</span></p></div>
+ <div><div class="safe">✔ ข้อมูลจำลองเพื่อสาธิตระบบ — ไม่เปิดเผยข้อมูลส่วนบุคคล</div>
+ <div class="loc">📍 พื้นที่นำร่อง 1 หมู่บ้าน (รอยืนยันขอบเขต) | อ.พุทธมณฑล จ.นครปฐม</div></div>
+</div>
+<div class="m-body">
+ <div class="m-left">
+  <h2>แผนที่เฝ้าระวังภาคีร้านค้าชุมชนสาลวัน (1 หมู่บ้านนำร่อง)</h2>
+  <div class="mapbox" id="mapbox">
+   <img id="mapimg" src="img/map.jpg" alt="แผนที่ชุมชนสาลวัน แสดงร้านค้าภาคีและจุดเสี่ยงสภาพแวดล้อม 6 จุด">
+   <div id="ins">
+    <div class="ins" style="left:21.43%;top:46.6%;width:10.42%;height:12.46%"><img src="img/junction_ai.svg" alt="ภาพ AI จุดที่ 3"><span class="ai">AI</span></div>
+    <div class="ins" style="left:85.7%;top:87.1%;width:10.09%;height:9.57%"><img src="img/night_ai.svg" alt="ภาพ AI จุดที่ 6"><span class="ai">AI</span></div>
+   </div>
+   <div id="hots"></div>
+  </div>
+  <p class="pdpa">⚠️ <b>หมายเหตุ PDPA:</b> บริเวณที่ติดบ้านเรือนหรือทรัพย์สินที่มีเจ้าของ (จุดที่ 2, 3, 4 และ 6) ติด PDPA จึงแสดงเป็นภาพ AI แทน ส่วนพื้นที่สาธารณะที่ไม่มีเจ้าของ เช่น บึง คูน้ำ และใต้สะพาน ใช้ภาพจริงจากการลงพื้นที่<br>จุดเสี่ยงเป็นข้อสังเกตจากการลงพื้นที่ร่วมกับ อสม. ไม่ใช่การประกาศเขตเสี่ยงทางการ</p>
+  <div class="maptog">
+   <button class="btn on" id="mt1">แผนที่ระบบ</button>
+   <button class="btn" id="mt2">แผนที่จริง (ป้ายชุมชน)</button>
+  </div>
+ </div>
+ <div class="m-right">
+  <div class="tabs2" role="tablist">
+   <button id="tShops" role="tab">🏪 ร้านค้าชุมชน (6 ร้าน)</button>
+   <button id="tSpots" role="tab" class="on">⚠ จุดเสี่ยง (6 จุด)</button>
+  </div>
+  <div class="rep" id="repSpots">
+   <h3>รายงานสถานะจุดเสี่ยงสภาพแวดล้อม (Environmental Risk Spots Report)</h3>
+   <p class="s">ข้อสังเกตจากการลงพื้นที่ชุมชนสาลวัน • สถานะการแก้ไขเป็นข้อมูลจำลองเพื่อสาธิต</p>
+   <div id="spotList"></div>
+   <div class="tot">รวมจุดเสี่ยง: 6 จุด &nbsp;|&nbsp; จุดอับสายตา/รกร้าง: 4 จุด &nbsp;|&nbsp; แสงสว่างไม่พอ: 2 จุด</div>
+  </div>
+  <div class="rep" id="repShops" hidden>
+   <h3>ภาคีร้านค้าชุมชน (Community Retail Partners)</h3>
+   <p class="s">ร้านค้าที่สมัครใจเข้าร่วมมาตรการปลอดนิโคติน • ข้อมูลร้านเป็นข้อมูลจำลองเพื่อสาธิต</p>
+   <div id="shopList"></div>
+   <div class="lg">
+    <span><i class="dot" style="background:var(--green)"></i>ร้านค้าติดตราสัญลักษณ์ (3 ร้าน)</span>
+    <span><i class="dot" style="background:var(--yellow)"></i>ขึ้นทะเบียนรอติดตรา (2 ร้าน)</span>
+    <span><i class="dot" style="background:#6b7480"></i>รอตรวจสอบข้อมูล (1 ร้าน)</span>
+   </div>
+   <p class="s" style="margin-top:10px;font-size:12.5px">ตราสัญลักษณ์ออกแบบร่วมกับเด็กในชุมชน เป็นการยกย่องร้านที่ผ่านเกณฑ์โครงการ ไม่ถือเป็นการรับรองการปฏิบัติตามกฎหมายทั้งหมด</p>
+  </div>
+ </div>
+</div>
+<div class="foot">โครงการ NOVA SALAYA | พัฒนาขึ้นเพื่อการประกวดข้อเสนอนโยบาย Nicotine-free Generation Policy Hackathon (NFG) | ภาพจุดเสี่ยงจากการลงพื้นที่จริง ชุมชนสาลวัน ต.ศาลายา (ตัวเลขและสถานะเป็นข้อมูลจำลอง)</div>
+</section>
+
+<!-- ============ PAGE 2: PORTAL ============ -->
+<style>
+.h2{background:var(--navy);color:#fff;padding:18px 28px;display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap;border-bottom:4px solid var(--teal)}
+.h2 .brand{display:flex;gap:14px;align-items:center}
+.h2 h1{margin:0;font-size:30px;line-height:1.05;font-family:"Noto Sans Thai",Sarabun}
+.h2 p{margin:4px 0 0;color:#dfe7ee;font-size:14px}
+.h2 .r{text-align:right;font-size:13px;color:#dfe7ee}
+.h2 .safe2{background:#24413c;border:1px solid #3c9a8b;border-radius:999px;padding:5px 14px;font-weight:600;color:#fff;display:inline-block;margin-bottom:6px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding:24px 28px}
+.panel{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.ph{background:var(--navy2);color:#fff;padding:14px 18px}
+.ph h2{margin:0;font-size:21px}.ph p{margin:2px 0 0;font-size:13.5px;color:#cfd8e1}
+.pb{padding:16px 18px}
+label.l{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
+.inp{width:100%;border:1px solid #cdd4dc;border-radius:6px;padding:8px 10px;font-size:15px;background:#fff}
+textarea.inp{min-height:88px;resize:vertical}
+.photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.photos figure{margin:0;position:relative;border-radius:6px;overflow:hidden;background:#e5e9ee}
+.photos img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.photos figcaption{position:absolute;left:0;right:0;bottom:0;background:#000b;color:#fff;font-size:12px;line-height:1.3;text-align:center;padding:3px 4px}
+@media(max-width:600px){.photos{gap:6px}.photos figure{background:none}.photos img{border-radius:6px}.photos figcaption{position:static;background:none;color:var(--mute);font-size:11px;padding:3px 0 0}.arow{grid-template-columns:1fr}.arow .btn{justify-self:start}}
+.atabs button{flex:none}
+.fine{font-size:12.5px;color:var(--mute);margin:8px 0 0}
+.send{width:100%;background:var(--teal);color:#fff;border:0;border-radius:6px;padding:10px;font-weight:600;font-size:15px}
+.send:hover{background:var(--teal2)}
+.track{border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:8px;padding:12px 16px;margin-top:14px}
+.track .code{background:#cfeee3;color:#1d6b55;border-radius:999px;padding:1px 10px;font-weight:700;margin-left:4px}
+.track ol{list-style:none;padding:0;margin:8px 0 0;font-size:14px}
+.track li{display:flex;gap:8px;align-items:center;margin:3px 0}
+.ck{width:16px;height:16px;border-radius:50%;border:2px solid #b8c1ca;flex:none}
+.ck.d{background:var(--teal);border-color:var(--teal);box-shadow:inset 0 0 0 3px #fff}
+.ck.p{border-style:dashed;border-color:var(--teal)}
+.atabs{display:flex;gap:18px;border-bottom:1px solid var(--line);margin-bottom:12px;overflow-x:auto}
+.atabs button{border:0;background:none;padding:8px 2px;font-size:14px;color:var(--teal2);white-space:nowrap}
+.atabs button.on{font-weight:700;color:var(--ink);border-bottom:3px solid var(--teal)}
+.act{border:1px solid var(--line);border-left:5px solid var(--teal);border-radius:8px;padding:12px 16px;margin-bottom:12px}
+.act h3{margin:0 0 4px;font-size:16.5px}
+.tag{display:inline-block;background:#eef1f4;border-radius:999px;padding:1px 10px;font-size:12px;margin:0 4px 4px 0}
+.act p{margin:4px 0;font-size:13.5px}
+.arow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}
+.arow .meta{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:4px;gap:6px;flex-wrap:wrap}
+.goal{background:#ecf7f4;border:1px solid #b9e0d6;border-radius:8px;padding:10px;text-align:center;font-weight:600;font-size:14px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr;padding:16px}.h2 .r{text-align:left}}
+</style>
+<section class="page" id="p-portal">
+<div class="h2">
+ <div class="brand"><svg width="52" height="46" viewBox="0 0 52 46" aria-hidden="true"><g fill="#3c9a8b"><rect x="2" y="30" width="7" height="14"/><rect x="13" y="24" width="7" height="20"/><rect x="24" y="18" width="7" height="26"/><rect x="35" y="12" width="7" height="32"/></g><path d="M3 26 L16 16 L26 20 L42 6" stroke="#3c9a8b" stroke-width="3" fill="none"/><path d="M44 0 l2 4 4 1-4 2-1 4-2-4-4-1 4-2z" fill="#3c9a8b"/></svg>
+ <div><h1>NOVA SALAYA</h1><p>ระบบบริหารจัดการและเฝ้าระวังปัจจัยเสี่ยงด้านนิโคตินแบบบูรณาการระดับชุมชน | ชุมชนสาลวัน ต.ศาลายา</p></div></div>
+ <div class="r"><span class="safe2">● ข้อมูลจำลองเพื่อสาธิตระบบ — ไม่เปิดเผยข้อมูลส่วนบุคคล</span><br>พื้นที่นำร่อง 1 หมู่บ้าน | อ.พุทธมณฑล จ.นครปฐม</div>
+</div>
+<div class="grid2">
+ <div class="panel">
+  <div class="ph"><h2>ช่องทางแจ้งเบาะแสและคุ้มครองตัวตน</h2><p>Anonymous Reporting &amp; Tracking • ลดการระบุตัวตน ไม่ขอชื่อหรือเบอร์โทรผู้แจ้ง</p></div>
+  <form class="pb" id="repForm">
+   <label class="l" for="rType">ประเภทปัญหา/จุดเสี่ยง</label>
+   <select class="inp" id="rType"><option>พบจุดอับสายตา / พื้นที่เสี่ยงในชุมชน</option><option>พบการจำหน่ายผลิตภัณฑ์นิโคตินแก่เยาวชน</option><option>พบการสูบในพื้นที่ปลอดบุหรี่</option><option>แสงสว่างไม่เพียงพอ</option><option>อื่น ๆ</option></select>
+   <label class="l" for="rLoc">พิกัด / สถานที่ในชุมชนสาลวัน</label>
+   <input class="inp" id="rLoc" value="บริเวณริมคลอง/ริมบึงชุมชนสาลวัน และพื้นที่ลานออกกำลังกายกลางแจ้งริมน้ำ">
+   <label class="l" for="rDet">รายละเอียดเหตุการณ์</label>
+   <textarea class="inp" id="rDet">พบพื้นที่รกร้างริมตลิ่ง/จุดอับสายตาและลานออกกำลังกายริมน้ำ มีเศษกิ่งไม้รกครึ้ม แสงสว่างไม่เพียงพอในช่วงเย็น/ค่ำ เสี่ยงต่อการเป็นจุดรวมตัวและจุดเสี่ยงด้านพฤติกรรม</textarea>
+   <div class="photos">
+    <figure><img src="img/yard.jpg" alt=""><figcaption>รูปที่ 1: ลานออกกำลังกายริมน้ำ</figcaption></figure>
+    <figure><img src="img/lake.jpg" alt=""><figcaption>รูปที่ 2: จุดอับสายตาริมบึง/ริมตลิ่ง</figcaption></figure>
+    <figure><img src="img/bridge.jpg" alt=""><figcaption>รูปที่ 3: จุดอับใต้สะพาน</figcaption></figure>
+   </div>
+   <button class="send" type="submit">ส่งข้อมูลแจ้งเบาะแส (ไม่ระบุตัวตน)</button>
+   <div class="track" aria-live="polite">
+    <b>รหัสติดตามสถานะ:</b><span class="code" id="tCode">TRK-8492</span>
+    <ol id="tSteps"></ol>
+    <p class="fine">การแจ้งแบบไม่ระบุชื่อช่วยลดการระบุตัวตน แต่ไม่รับประกันว่าจะป้องกันการระบุตัวตนได้ทั้งหมด • ระบบรับแจ้งต้องผ่านการทดสอบความปลอดภัยก่อนเปิดใช้จริง • ภาพประกอบเป็นพื้นที่สาธารณะ</p>
+   </div>
+  </form>
+ </div>
+ <div class="panel">
+  <div class="ph"><h2>กิจกรรมส่งเสริมศักยภาพเด็กและเยาวชน</h2><p>Youth Empowerment Activities • สร้างทางเลือกเชิงบวก ลดความเสี่ยงนิโคติน</p></div>
+  <div class="pb">
+   <div class="atabs" id="aTabs"></div>
+   <div id="actList"></div>
+   <p class="fine" style="margin:0 0 10px">เด็กเลือกกิจกรรมตามความสนใจ ไม่บังคับให้ทุกคนเข้าร่วมกิจกรรมเดียวกัน • หน่วยงานรับผิดชอบตรวจสอบข้อมูลก่อนเผยแพร่ • ตัวเลขผู้สมัครเป็นข้อมูลจำลอง</p>
+   <div class="goal">🎯 กลุ่มเป้าหมายเด็กและเยาวชนประมาณ 61–100 คน ในพื้นที่นำร่องชุมชนสาลวัน (ระยะนำร่อง 6 เดือน)</div>
+  </div>
+ </div>
+</div>
+<div class="foot">โครงการ NOVA SALAYA | พัฒนาข้อเสนอเชิงนโยบายเพื่อการเฝ้าระวังปัจจัยเสี่ยงด้านนิโคตินแบบบูรณาการ | บริบทชุมชนสาลวัน ต.ศาลายา</div>
+</section>
+
+<!-- ============ PAGE 3: BACK OFFICE ============ -->
+<style>
+.h3{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:20px 28px;border-bottom:1px solid var(--line);box-shadow:0 3px 8px #0000000d}
+.h3 h1{margin:0;font-size:30px;line-height:1.05;font-family:"Noto Sans Thai",Sarabun}
+.h3 .d{font-size:13px;color:var(--mute);max-width:420px}
+.roles{display:flex;gap:10px;flex-wrap:wrap}
+.roles button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 14px;font-size:13.5px;line-height:1.3}
+.roles button small{display:block;font-size:12px;color:var(--mute)}
+.roles button.on{background:var(--teal2);color:#fff;border-color:var(--teal2)}.roles button.on small{color:#d8efe9}
+.h3 .r{font-size:13px;text-align:right;color:var(--mute)}
+.conf{margin:18px 28px 0;background:#fbf3d5;border:1px solid #ecd68a;border-radius:8px;padding:10px;text-align:center;font-size:14px}
+.bo{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(0,1fr);gap:18px;padding:18px 28px 26px}
+.box{border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.box h2{font-size:16.5px;margin:0 0 10px}
+.ctab{width:100%;border-collapse:collapse;font-size:13.5px}
+.ctab th{background:#f3f5f7;text-align:left;padding:8px;font-weight:600}
+.ctab td{padding:10px 8px;border-bottom:1px solid #edf0f3;vertical-align:middle}
+.ctab td img{width:80px;aspect-ratio:4/3;height:auto;object-fit:cover;border-radius:4px;display:block}.ctab small{display:block;color:var(--mute);font-size:11.5px;margin-top:3px}
+.ctab .id b{display:block}.ctab .acts{display:grid;gap:4px}
+.ctab .acts .btn{padding:2px 8px;font-size:12px}
+.st{border-radius:999px;padding:2px 10px;font-size:12.5px;white-space:nowrap;display:inline-block}
+.st::before{content:"●";margin-right:5px}
+.st.g{background:#e4f5ea;color:#1f7a44}.st.y{background:#fdf2cf;color:#9a6a00}.st.b{background:#e3edfb;color:#2557a7}.st.n{background:#eef0f2;color:#5b6775}
+.tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;font-size:12.5px;margin-top:6px}
+.tl div{border-top:2px solid var(--teal);padding-top:6px;position:relative}
+.tl div::before{content:"";position:absolute;top:-8px;left:0;width:14px;height:14px;border-radius:50%;background:var(--green)}
+.tl div.o::before{background:#fff;border:2px solid #b8c1ca}
+.tl div.b::before{background:var(--blue)}
+.tl b{display:block}
+.intake .note{background:#f3f6f8;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:12.5px}
+.intake .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.drop{border:2px dashed #c8d0d8;border-radius:8px;padding:8px;margin-top:12px;display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--mute);flex-wrap:wrap}
+.drop img{width:44px;height:44px;object-fit:cover;border-radius:4px}
+.save{width:100%;margin-top:12px;background:var(--green);border:0;color:#fff;border-radius:6px;padding:10px;font-weight:600}
+dialog{border:0;border-radius:12px;padding:0;max-width:520px;width:92vw;box-shadow:0 10px 40px #0005}
+dialog .dh{background:var(--navy);color:#fff;padding:12px 16px;font-weight:700}
+dialog .db{padding:16px}dialog img{width:100%;max-height:260px;object-fit:cover;border-radius:6px}
+@media(max-width:1000px){.bo{grid-template-columns:1fr;padding:16px}.conf{margin:16px}.h3 .r{text-align:left}}
+@media(max-width:700px){.ctab thead{display:none}.ctab tr{display:grid;grid-template-columns:80px 1fr;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--line)}.ctab td{border:0;padding:2px 0}.ctab td.img{grid-row:span 5}.ctab .acts{grid-template-columns:repeat(3,auto);justify-content:start}}
+</style>
+<section class="page" id="p-backoffice">
+<div class="h3">
+ <div><h1>NOVA SALAYA 🔒</h1><div class="d">ระบบบริหารจัดการและเฝ้าระวังปัจจัยเสี่ยงด้านนิโคตินแบบบูรณาการระดับชุมชน (ส่วน B: ระบบหลังบ้านจำกัดสิทธิ์)</div></div>
+ <div class="roles" id="roles">
+  <button class="on">🔑 เจ้าหน้าที่เทศบาลตำบลศาลายา<small>(Admin / เจ้าภาพที่เสนอ)</small></button>
+  <button>อสม. ผู้ประสานงานหลัก<small>(Paper-to-Digital)</small></button>
+  <button>รพ.สต. / นักสังคมสงเคราะห์<small>(ข้อมูลสุขภาพตามอำนาจหน้าที่ / Referrals)</small></button>
+ </div>
+ <div class="r">🔒 รหัสความปลอดภัย SSL • จำกัดการเข้าถึงเฉพาะเจ้าหน้าที่<br>ข้อมูลจำลองเพื่อสาธิต • ชุมชนสาลวัน ต.ศาลายา</div>
+</div>
+<div class="conf">⚠️ <b>มาตรการรักษาความลับ:</b> บันทึกเฉพาะข้อมูลขั้นต่ำที่จำเป็น (Minimal Dataset) ไม่เชื่อมตรงเวชระเบียน HOSxP PCU เพื่อคุ้มครองสิทธิเด็กและเยาวชน<br><span style="font-size:13px">รหัสกรณียังอาจเชื่อมโยงกลับถึงบุคคลได้ จึงจำกัดสิทธิ์และบันทึก Audit ทุกครั้ง • ระบบต้องผ่านการทดสอบความปลอดภัยก่อนเปิดใช้จริง</span></div>
+<div class="bo">
+ <div>
+  <div class="box">
+   <h2>ระบบจัดการกรณีและติดตามการส่งต่องาน (Case Management &amp; Referral Workflows)</h2>
+   <p class="fine" style="margin:-4px 0 10px">กรณีตัวอย่างเพื่อสาธิตระบบ • ระบบหลังบ้านจำกัดสิทธิ์ ไม่เผยแพร่สู่สาธารณะ</p>
+   <table class="ctab"><thead><tr><th>รหัสกรณี (Case ID)</th><th></th><th>ประเภทความเสี่ยง</th><th>หน่วยงานเจ้าภาพ</th><th>สถานะ (Status Tags)</th><th>ผู้บันทึก/ส่งต่อ</th><th>การส่งต่อ &amp; บันทึก</th></tr></thead><tbody id="cases"></tbody></table>
+  </div>
+  <div class="box" style="margin-top:16px">
+   <h2>บันทึกประวัติการเข้าถึงและการดำเนินงาน (Real-Time Audit Log Timeline)</h2>
+   <div class="tl" id="tl"></div>
+  </div>
+ </div>
+ <form class="box intake" id="intake">
+  <h2>แบบบันทึกข้อมูลจากเอกสาร อสม. (Paper-to-Digital Intake Form)</h2>
+  <div class="note"><b>📝 บันทึกข้อมูลจากแบบสำรวจกระดาษ (อสม. Paper Intake)</b><br>สำหรับ อสม. ที่ไม่มีสมาร์ตโฟน เจ้าหน้าที่ผู้ประสานงานบันทึกข้อมูลเข้าสู่ระบบ</div>
+  <div class="two"><div><label class="l" for="iVol">รหัส อสม. ผู้สำรวจ</label><input class="inp" id="iVol" value="อสม.หมู่ 5 สาลวัน"></div><div><label class="l" for="iCom">ชุมชนสาลวัน</label><input class="inp" id="iCom" value="ม.1 ชุมชนสาลวัน"></div></div>
+  <label class="l" for="iType">ประเภทปัจจัยเสี่ยง</label><input class="inp" id="iType" value="สภาพแวดล้อม / จุดเสี่ยง">
+  <label class="l" for="iDet">รายละเอียดสังเกตเบื้องต้น (ไม่ระบุชื่อบุคคล)</label><textarea class="inp" id="iDet">พบจุดอับสายตา/พื้นที่รกร้างริมน้ำ มีเครื่องออกกำลังกายชำรุดและจุดมืดช่วงค่ำ</textarea>
+  <label class="l" for="iAct">การดำเนินการขั้นแรก</label><input class="inp" id="iAct" value="ประสานเทศบาลปรับปรุงแสงสว่าง">
+  <label class="l" for="iTo">ผู้รับเรื่อง/หน่วยงานเป้าหมาย</label><input class="inp" id="iTo" value="กองสาธารณสุข เทศบาลตำบลศาลายา">
+  <div class="drop"><img src="img/lake.jpg" alt="รูปแนบ"><label>แนบรูปภาพเพิ่มเติม <input type="file" id="iFile" accept="image/*"></label></div>
+  <button class="save" type="submit">📝 บันทึกข้อมูลและออก Case ID</button>
+ </form>
+</div>
+<dialog id="dlg"><div class="dh" id="dlgH"></div><div class="db" id="dlgB"></div><div style="padding:0 16px 16px;text-align:right"><button class="btn" id="dlgX">ปิด</button></div></dialog>
+</section>
+
+<!-- ============ PAGE 4: CORE TEAM ============ -->
+<style>
+.h4{background:var(--navy);color:#fff;padding:20px 28px;display:flex;gap:16px;flex-wrap:wrap;border-bottom:4px solid var(--teal);justify-content:space-between}
+.h4 .t{display:flex;gap:14px;align-items:center}
+.h4 h1{margin:0;font-size:25px;line-height:1.2;font-family:"Noto Sans Thai",Sarabun}
+.h4 h1 em{font-style:normal;color:#5cc3ae}
+.h4 p{margin:4px 0 0;color:#cfd8e1}
+.h4 .chips{display:flex;gap:8px;flex-wrap:wrap;align-self:flex-end;font-size:12.5px}
+.h4 .chips span{border:1px solid #4a5b6c;border-radius:6px;padding:4px 10px;background:#26384a}
+.h4 .chips span.v{border-color:#3c9a8b;color:#cfeee3}
+.ct{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding:24px 28px}
+.ct h2{margin:0;font-size:21px}.ct .sh{margin:0 0 12px;color:var(--mute);font-size:14px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.mt{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.mt button{border:0;background:#f6f8fa;padding:8px 12px;text-align:left;font-weight:700;font-size:14px}
+.mt button small{display:block;font-weight:400;font-size:12.5px;color:var(--mute)}
+.mt button.on{background:#fff;box-shadow:inset 0 0 0 2px var(--teal)}
+.last{border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:8px;padding:10px 14px;margin:12px 0}
+.task{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tc{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13.5px}
+.tc b{display:block;font-size:14.5px;margin-bottom:2px}
+.tc .st{margin-top:6px}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kc{border:1px solid var(--line);border-radius:8px;padding:12px;font-size:13.5px}
+.kc b{display:block;font-size:14.5px}.kc .bar{margin:6px 0}
+.bud{border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:14px;background:#fbfcfd}
+.bud .ok{color:var(--green)}
+.prt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:8px 0;border-bottom:1px solid #edf0f3;font-size:13.5px;align-items:center}
+.prt b{font-size:14px}.prt small{grid-column:1/-1;color:var(--mute);font-size:12.5px}
+.mo{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:7px 0;border-bottom:1px solid #edf0f3;font-size:13.5px}
+.mo b{background:var(--navy);color:#fff;border-radius:6px;text-align:center;padding:4px 0;align-self:start;font-size:13px}
+@media(max-width:1000px){.ct{grid-template-columns:1fr;padding:16px}}
+@media(max-width:560px){.task,.kp,.mt{grid-template-columns:1fr}}
+</style>
+<section class="page" id="p-coreteam">
+<div class="h4">
+ <div class="t"><svg width="54" height="60" viewBox="0 0 54 60" aria-hidden="true"><path d="M27 3 L50 11 V29 C50 44 39 54 27 58 C15 54 4 44 4 29 V11Z" fill="none" stroke="#3c9a8b" stroke-width="3.5"/><path d="M27 18 l3.5 7.5 8 1-6 5.5 1.6 8-7.1-4-7.1 4 1.6-8-6-5.5 8-1z" fill="#3c9a8b"/></svg>
+ <div><h1><em>NOVA SALAYA</em> • ระบบบริหารจัดการและเฝ้าระวังปัจจัยเสี่ยงด้านนิโคตินแบบบูรณาการ ชุมชนสาลวัน</h1><p>ส่วน B: การประชุม Core Team, Case Conference &amp; ระบบติดตาม KPI/Audit (แผนนำร่อง 6 เดือน)</p></div></div>
+ <div class="chips"><span>🔑 สิทธิ์การใช้งาน: ทีมผู้บริหาร Core Team &amp; เจ้าหน้าที่เทศบาล (Admin)</span><span class="v">🔒 ระบบ Audit รายเดือน (ต้นแบบ) • พื้นที่นำร่อง 1 หมู่บ้าน • ข้อมูลจำลองเพื่อสาธิต</span></div>
+</div>
+<div class="ct">
+ <div class="box">
+  <h2>บันทึกการประชุม Core Team &amp; Case Conference (Step 3)</h2>
+  <p class="sh">กลไกขับเคลื่อนระดับชุมชนและการประสานงานสหวิชาชีพ</p>
+  <div class="mt" id="mt">
+   <button class="on">👥 ประชุมบริหารงาน Core Team (ระดับชุมชน) <span style="color:var(--green)">●</span><small>เทศบาล • รพ.สต. • อสม. • โรงเรียน • สภาเด็กฯ • ม.มหิดล</small></button>
+   <button>🛡 ประชุมสหวิชาชีพ Case Conference (จำกัดสิทธิ์)<small>นักสังคมสงเคราะห์ • ทีมสหวิชาชีพ • กรณีส่งต่อความช่วยเหลือ</small></button>
+  </div>
+  <div class="last" id="mLast"></div>
+  <h2 style="font-size:17px;margin:14px 0 10px">ตารางมอบหมายงานและกำหนดเสร็จ</h2>
+  <div class="task" id="tasks"></div>
+  <p style="margin:14px 0 0;font-size:14px"><a href="#coreteam" style="color:var(--blue)">📄 ดูรายงานการประชุม &amp; เอกสารแนบ (PDF) • ประวัติ Case Conference (จำกัดสิทธิ์)</a></p>
+ </div>
+ <div class="box">
+  <h2>ระบบติดตาม KPI &amp; Monthly Audit (6-Month Pilot)</h2>
+  <p class="sh">ระบบตรวจสอบความโปร่งใสและผลลัพธ์เชิงนโยบาย (Baseline vs Target)</p>
+  <h2 style="font-size:17px;margin:0 0 4px">ตัวชี้วัดเชิงผลผลิต (Output)</h2>
+  <p class="fine" style="margin:0 0 10px">ตัวเลขทั้งหมดเป็นข้อมูลจำลองเพื่อสาธิต • ผลผลิตที่เพิ่มขึ้นไม่ได้หมายความว่าการใช้นิโคตินลดลงแล้ว ตัวชี้วัดผลลัพธ์ (Outcome) ด้านนิโคตินอยู่ระหว่างพัฒนา</p>
+  <div class="kp" id="kpis"></div>
+  <h2 style="font-size:17px;margin:16px 0 10px">การบริหารงบประมาณโครงการ (Budget Tracking &amp; Audit)</h2>
+  <div class="bud">
+   <b>งบประมาณเสนอ: 275,450 บาท / เพดานงบ 300,000 บาท (ส่วนต่าง 24,550 บาท)</b>
+   <div class="bar" style="margin:8px 0"><i style="width:91.8%"></i></div>
+   <div style="font-size:13px;color:var(--mute);margin-bottom:6px">งบประมาณเสนอคิดเป็น 91.8% ของเพดานงบ • ส่วนต่างไม่ใช่เงินสำรองและไม่ใช่เงินเหลือจากการเบิกจ่ายจริง</div>
+   <div>• รายการต้นทุน 48 รายการ (ประมาณการเพื่อนำเสนอ ยังไม่ใช่ราคาที่ได้รับอนุมัติ)</div>
+   <div>• ทุกรายการเชื่อมกับกิจกรรม ผู้รับผิดชอบ ผลผลิต และหลักฐาน Audit</div>
+   <div>• ต้องยืนยัน: ราคาพัฒนาเว็บไซต์ การทดสอบความปลอดภัย การสนับสนุนจากภาคี ค่าใช้จ่ายหลังสิ้นสุดโครงการ และเงื่อนไขเบิกจ่ายของ NFG</div>
+   <div style="margin-top:6px"><b>สถานะ:</b> <span class="st y">รอยืนยันเงื่อนไขการบริหารทุนจากผู้จัด</span></div>
+  </div>
+ </div>
+ <div class="box">
+  <h2>สถานะความร่วมมือภาคี</h2>
+  <p class="sh">สถานะจริง ณ ปัจจุบัน • ยังไม่มีหน่วยงานใดตกลงสนับสนุนอย่างเป็นทางการ</p>
+  <div id="partners"></div>
+ </div>
+ <div class="box">
+  <h2>แผนนำร่อง 6 เดือน (Timeline)</h2>
+  <p class="sh">แผนเสนอ ไม่ใช่กำหนดการที่ได้รับการอนุมัติแล้ว</p>
+  <div id="months"></div>
+ </div>
+</div>
+<div class="foot">โครงการ NOVA SALAYA (ชุมชนสาลวัน ต.ศาลายา) | ยึดหลัก POLICY &amp; FEASIBILITY | บันทึกเฉพาะข้อมูลจำเป็นและผ่านการตรวจสอบทุกขั้นตอน</div>
+</section>
+
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- routing ---------- */
+const pages=['map','portal','backoffice','coreteam'];
+function route(){const p=pages.includes(location.hash.slice(1))?location.hash.slice(1):'map';
+ pages.forEach(x=>$('p-'+x).classList.toggle('on',x===p));
+ document.querySelectorAll('nav.top a').forEach(a=>a.classList.toggle('on',a.dataset.p===p));}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});route();
+
+/* ---------- page 1 ---------- */
+const spots=[
+ {n:'จุดที่ 1 (พื้นที่รกร้างริมน้ำ/จุดอับสายตา - ริมบึงชุมชนสาลวัน)',img:'lake.jpg',s:'เฝ้าระวัง – จุดอับสายตา/พื้นที่รกร้างริมน้ำ',d:'พื้นที่ริมบึงมีเครื่องออกกำลังกายชำรุด ต้นไม้ขึ้นรกทึบ เป็นจุดอับสายตา',x:54.6,y:13},
+ {n:'จุดที่ 2 (ซอยชุมชน/จุดอับแสงสว่าง - ซอยข้างบ้านชุมชน)',img:'alley_ai.svg',ai:1,s:'เฝ้าระวัง – แสงสว่างไม่พอ/ซอยแคบ',d:'ซอยแคบข้างบ้านเรือน แสงสว่างไม่เพียงพอในช่วงค่ำ ทัศนวิสัยจำกัด',x:65.8,y:25},
+ {n:'จุดที่ 3 (จุดอับสายตา/จุดรวมตัวซอยชุมชน)',img:'junction_ai.svg',ai:1,s:'เฝ้าระวัง – จุดอับสายตา/ทางแยก',d:'จุดรวมตัวในซอยชุมชน ทัศนวิสัยอับสายตา อาจเอื้อต่อการรวมกลุ่มหลังเลิกเรียน',x:42.5,y:47},
+ {n:'จุดที่ 4 (พื้นที่รกร้าง/ซากอาคารร้างท้ายซอย)',img:'lot_ai.svg',ai:1,s:'เฝ้าระวัง – พื้นที่รกร้าง/ซากสิ่งปลูกสร้าง',d:'ท้ายซอยมีพื้นที่รกร้างและสิ่งปลูกสร้างเก่า วัชพืชขึ้นรก',x:81,y:58.7},
+ {n:'จุดที่ 5 (ใต้สะพาน/จุดอับสายตา - พื้นที่รวมตัว)',img:'bridge.jpg',s:'เฝ้าระวัง – จุดอับสายตา/ใต้สะพาน',d:'พื้นที่ใต้สะพาน แสงสว่างน้อย เป็นจุดอับสายตาที่อาจเอื้อต่อพฤติกรรมเสี่ยง',x:60,y:53.5},
+ {n:'จุดที่ 6 (ตรอกแสงสว่างไม่พอ)',img:'night_ai.svg',ai:1,s:'เฝ้าระวัง – ตรอกแคบแสงสว่างไม่พอ',d:'ตรอกระหว่างอาคาร ขาดไฟส่องสว่างในเวลากลางคืน',x:81.9,y:81}];
+const shops=[
+ {n:'ร้านที่ 1',c:'var(--green)',s:'ติดตราสัญลักษณ์แล้ว',d:'สมัครใจเข้าร่วมมาตรการปลอดนิโคติน ผ่านเกณฑ์ตรวจติดตามของโครงการ',x:65.8,y:25},
+ {n:'ร้านที่ 2',c:'var(--green)',s:'ติดตราสัญลักษณ์แล้ว',d:'สมัครใจเข้าร่วมมาตรการ อยู่ในรอบติดตามสถานะรายเดือน',x:57,y:33},
+ {n:'ร้านที่ 3',c:'var(--green)',s:'ติดตราสัญลักษณ์แล้ว',d:'สมัครใจเข้าร่วมมาตรการ อยู่ในรอบติดตามสถานะรายเดือน',x:49.3,y:30},
+ {n:'ร้านที่ 4',c:'var(--yellow)',s:'ขึ้นทะเบียนรอติดตรา',d:'ขึ้นทะเบียนแล้ว รอตรวจตามเกณฑ์ก่อนติดตราสัญลักษณ์',x:42.5,y:47},
+ {n:'ร้านที่ 5',c:'var(--yellow)',s:'ขึ้นทะเบียนรอติดตรา',d:'ขึ้นทะเบียนแล้ว รอตรวจตามเกณฑ์ก่อนติดตราสัญลักษณ์',x:48.8,y:65.5},
+ {n:'ร้านที่ 6',c:'#6b7480',s:'รอตรวจสอบข้อมูล / ตำแหน่งสมมติ',d:'ตำแหน่งสมมติเพื่อสาธิตระบบ รอทีมลงพื้นที่ยืนยันข้อมูล',x:41,y:73.2}];
+let tab='spots';
+function renderMap(){
+ const list=tab==='spots'?spots:shops;
+ $('hots').innerHTML=list.map((p,i)=>`<button class="hs ${tab==='shops'?'shop':''}" style="left:${p.x}%;top:${p.y}%" data-i="${i}" aria-label="${esc(p.n)}"></button>`).join('');
+ $('spotList').innerHTML=spots.map((p,i)=>`<button class="spot" data-i="${i}"><span class="ph"><img src="img/${p.img}" alt="">${p.ai?'<span class="ai">ภาพ AI</span>':''}</span><div><b>${esc(p.n)}</b><small>สถานะ: ⚠️ ${esc(p.s)}</small><small>รายละเอียด: ${esc(p.d)}</small>${p.ai?'<em>บริเวณนี้ติด PDPA จึงแสดงเป็นภาพ AI แทน</em>':''}</div></button>`).join('');
+ $('shopList').innerHTML=shops.map((p,i)=>`<button class="spot" data-i="${i}" style="grid-template-columns:20px 1fr"><i class="dot" style="background:${p.c};margin-top:5px"></i><div><b>${esc(p.n)}</b><small>สถานะ: ${esc(p.s)}</small><small>${esc(p.d)}</small></div></button>`).join('');
+}
+function pick(i){
+ document.querySelectorAll('.hs').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
+ const L=tab==='spots'?$('spotList'):$('shopList');
+ L.querySelectorAll('.spot').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
+ L.querySelector(`.spot[data-i="${i}"]`)?.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+$('hots').addEventListener('click',e=>{const b=e.target.closest('.hs');if(b)pick(+b.dataset.i)});
+$('spotList').addEventListener('click',e=>{const b=e.target.closest('.spot');if(b)pick(+b.dataset.i)});
+$('shopList').addEventListener('click',e=>{const b=e.target.closest('.spot');if(b)pick(+b.dataset.i)});
+function setTab(t){tab=t;$('tSpots').classList.toggle('on',t==='spots');$('tShops').classList.toggle('on',t==='shops');$('repSpots').hidden=t!=='spots';$('repShops').hidden=t!=='shops';renderMap()}
+$('tSpots').onclick=()=>setTab('spots');$('tShops').onclick=()=>setTab('shops');
+$('mt1').onclick=()=>{$('mapimg').src='img/map.jpg';$('hots').hidden=false;$('ins').hidden=false;$('mt1').classList.add('on');$('mt2').classList.remove('on')};
+$('mt2').onclick=()=>{$('mapimg').src='img/boardmap.jpg';$('hots').hidden=true;$('ins').hidden=true;$('mt2').classList.add('on');$('mt1').classList.remove('on')};
+renderMap();
+
+/* ---------- page 2 ---------- */
+const stepsTxt=['รับแจ้งแล้ว','คัดกรองเรื่อง','ประเมินความปลอดภัยของผู้แจ้ง','ส่งต่อผู้รับผิดชอบ (เทศบาล / นักสังคมสงเคราะห์)','ติดตามผล'];
+let trk={code:'TRK-8492',time:'09:15',done:2};
+function renderTrack(){$('tCode').textContent=trk.code;
+ $('tSteps').innerHTML=stepsTxt.map((s,i)=>`<li><span class="ck ${i<trk.done?'d':i===trk.done?'p':''}"></span>${esc(s)}${i===0?' ('+trk.time+' น.)':''}</li>`).join('')}
+renderTrack();
+$('repForm').addEventListener('submit',e=>{e.preventDefault();const d=new Date();
+ trk={code:'TRK-'+(1000+Math.floor(Math.random()*9000)),time:String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),done:1};renderTrack();
+ setTimeout(()=>{trk.done=2;renderTrack()},2500)});
+const acts=[
+ {c:'sport',t:'คลินิกฟุตบอลเยาวชนสาลวัน x เครือข่าย ม.มหิดล',tags:['กีฬาและวินัย','ข้อเสนอความร่วมมือ ม.มหิดล (รอยืนยัน)','อายุ 8-15 ปี'],d:'ฝึกทักษะฟุตบอลพื้นฐานที่เหมาะสมกับวัย ระเบียบวินัย ความร่วมมือ และทักษะชีวิต โดยเสนอให้นักศึกษาหรือผู้ฝึกสอนจากเครือข่ายร่วมสนับสนุน',reg:38,max:40,b:'y'},
+ {c:'art',t:'เวิร์กช็อปศิลปะชุมชนและทักษะชีวิต',tags:['ศิลปะ & งานประดิษฐ์','ทักษะชีวิต','ตกแต่งชุมชนตามเทศกาล'],d:'กิจกรรมศิลปะ งานประดิษฐ์ และการเรียนรู้พื้นฐานด้านเศรษฐกิจชุมชน หากจำหน่ายผลงานจะมีผู้ใหญ่ดูแลและบันทึกรายรับรายจ่าย ไม่ใช้การหารายได้เป็นเป้าหมายหลัก',reg:18,max:0,b:'g'},
+ {c:'rec',t:'กิจกรรมพัฒนาทักษะเฉพาะด้าน & นันทนาการ',tags:['ทักษะเฉพาะด้าน','เด็กนอกระบบการศึกษา'],d:'ดนตรี กิจกรรมกลุ่ม และกิจกรรมตามความสนใจของเด็ก เพื่อสร้างทางเลือกเชิงบวกและลดโอกาสเผชิญปัจจัยเสี่ยงหลังเลิกเรียน',reg:12,max:20,b:'o'}];
+const aT=[['all','ทั้งหมด'],['sport','กีฬา & ฟุตบอล'],['art','เวิร์กช็อปศิลปะ & ทักษะชีวิต'],['rec','นันทนาการ']];let aSel='all';const joined=new Set();
+function renderActs(){
+ $('aTabs').innerHTML=aT.map(([k,v])=>`<button class="${k===aSel?'on':''}" data-k="${k}">${v}</button>`).join('');
+ $('actList').innerHTML=acts.map((a,i)=>{if(aSel!=='all'&&a.c!==aSel)return'';
+  const left=a.max?a.max-a.reg:0,pct=a.max?a.reg/a.max*100:45;
+  const badge=a.b==='y'?`<span class="pill" style="background:#e1f5ea;color:#1f7a44">${left>0?'เหลือ '+left+' ที่นั่ง':'เต็มแล้ว'}</span>`:a.b==='g'?'<span class="pill" style="background:#e1f5ea;color:#1f7a44">เปิดรับสมัคร</span>':'<span class="pill" style="background:#fdf2cf;color:#9a6a00">กำลังดำเนินงาน</span>';
+  const lab=a.max?`ลงทะเบียนแล้ว ${a.reg} / ${a.max} คน`:`ผู้เข้าร่วม: ${a.reg} คน (ต่อเนื่อง)`;
+  return `<div class="act"><h3>${esc(a.t)}</h3><div>${a.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div><p>${esc(a.d)}</p>
+  <div class="arow"><div><div class="meta"><span>${lab}</span>${badge}</div><div class="bar"><i style="width:${pct}%"></i></div></div>
+  <button class="btn" data-j="${i}" ${a.max&&left<=0&&!joined.has(i)?'disabled':''}>${joined.has(i)?'✓ สมัครแล้ว':'รายละเอียด / สมัครเข้าร่วม'}</button></div></div>`}).join('');
+}
+$('aTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){aSel=b.dataset.k;renderActs()}});
+$('actList').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(!b)return;const i=+b.dataset.j,a=acts[i];
+ if(joined.has(i)){joined.delete(i);a.reg--}else{joined.add(i);a.reg++}renderActs()});
+renderActs();
+
+/* ---------- page 3 ---------- */
+const cases=[
+ {id:'CASE-SLY-001',loc:'จุดอับสายตา/ลานริมน้ำ',img:'alley',type:'สภาพแวดล้อม (จุดอับสายตา)',org:'เทศบาลตำบลศาลายา',st:['g','ดำเนินการแก้ไขแล้ว'],by:'อสม. (บันทึกกระดาษ)'},
+ {id:'CASE-SLY-002',loc:'พื้นที่รกร้าง/อาคารรกร้าง',img:'lot',type:'สภาพแวดล้อม (พื้นที่รกร้าง)',org:'กองช่าง เทศบาล',st:['y','อยู่ระหว่างดำเนินงาน'],by:'เทศบาล (สายด่วน)'},
+ {id:'CASE-SLY-003',loc:'จุดอับใต้สะพาน/รวมตัว',img:'bridge',type:'สภาพแวดล้อม (ใต้สะพาน)',org:'เทศบาล + ผู้นำชุมชน',st:['b','ส่งต่อประสานงาน'],by:'นักสังคมสงเคราะห์'},
+ {id:'CASE-SLY-004',loc:'ร้านค้า/จุดอับหน้าปากซอย',img:'junction',type:'ด้านร้านค้า (นิโคติน)',org:'เทศบาล (ประสานร้านค้า) + อสม.',st:['n','รอดำเนินการ/คัดกรอง'],by:'อสม. ผู้ประสานงาน'}];
+const fu=['ติดตาม 16 ธ.ค. 69','ติดตาม 22 ธ.ค. 69','ติดตาม 22 ธ.ค. 69','ติดตาม 30 ธ.ค. 69'];
+const log=[
+ {t:'16 ธ.ค. 2569, 14:20',c:'CASE-SLY-001',d:'อัปเดตสถานะ: ดำเนินการแก้ไขจุดอับสายตา :ลานริมน้ำแล้ว (เจ้าหน้าที่เทศบาล)',k:''},
+ {t:'16 ธ.ค. 2569, 11:05',c:'CASE-SLY-002',d:'เจ้าหน้าที่กองช่างเทศบาลลงพื้นที่สำรวจพื้นที่รกร้าง/อาคาร',k:''},
+ {t:'15 ธ.ค. 2569, 09:30',c:'CASE-SLY-003',d:'ส่งต่อข้อมูลจุดอับใต้สะพานถึงสวัสดิการสังคมและผู้นำชุมชน',k:'b'},
+ {t:'14 ธ.ค. 2569, 16:45',c:'',d:'อสม. ผู้ประสานงานบันทึกข้อมูลจากแบบสำรวจกระดาษ หมู่ 1 เข้าระบบ',k:'o'}];
+let custom={};
+const srcOf=c=>custom[c.id]||`img/${c.img}.jpg`;
+function renderCases(){
+ $('cases').innerHTML=cases.map((c,i)=>`<tr><td class="id"><b>${esc(c.id)}</b>${esc(c.loc)}</td><td class="img"><img src="${srcOf(c)}" alt=""></td><td>${esc(c.type)}</td><td>${esc(c.org)}</td><td><span class="st ${c.st[0]}">${esc(c.st[1])}</span><small>${esc(fu[i]||'รอกำหนดวันติดตาม')}</small></td><td>${esc(c.by)}</td>
+ <td><div class="acts"><button class="btn" data-a="d" data-i="${i}">ดูรายละเอียด</button><button class="btn" data-a="s" data-i="${i}">ส่งต่อ Case</button><button class="btn" data-a="u" data-i="${i}">บันทึก Audit</button></div></td></tr>`).join('');
+ $('tl').innerHTML=log.slice(0,4).map(l=>`<div class="${l.k}"><span style="color:var(--mute);display:block">${esc(l.t)}</span>${l.c?`<b>${esc(l.c)}</b>`:''}${esc(l.d)}</div>`).join('');
+}
+const now=()=>{const d=new Date(),m=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];return `${d.getDate()} ${m[d.getMonth()]} ${d.getFullYear()+543}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+const role=()=>document.querySelector('#roles .on').childNodes[0].textContent.replace('🔑','').trim();
+$('cases').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const c=cases[+b.dataset.i];
+ if(b.dataset.a==='d'){$('dlgH').textContent=c.id+' • '+c.loc;$('dlgB').innerHTML=`<img src="${srcOf(c)}" alt=""><p><b>ประเภทความเสี่ยง:</b> ${esc(c.type)}<br><b>หน่วยงานเจ้าภาพ:</b> ${esc(c.org)}<br><b>สถานะ:</b> ${esc(c.st[1])}<br><b>ผู้บันทึก/ส่งต่อ:</b> ${esc(c.by)}</p>`;$('dlg').showModal();return}
+ if(b.dataset.a==='s'){c.st=['b','ส่งต่อประสานงาน'];log.unshift({t:now(),c:c.id,d:'ส่งต่อ Case โดย '+role(),k:'b'})}
+ else log.unshift({t:now(),c:c.id,d:'บันทึก Audit การเข้าถึงข้อมูลโดย '+role(),k:''});
+ renderCases()});
+$('dlgX').onclick=()=>$('dlg').close();
+$('roles').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#roles button').forEach(x=>x.classList.toggle('on',x===b))});
+let fileURL=null;
+$('iFile').addEventListener('change',e=>{const f=e.target.files[0];if(f){fileURL=URL.createObjectURL(f);document.querySelector('.drop img').src=fileURL}});
+$('intake').addEventListener('submit',e=>{e.preventDefault();const id='CASE-SLY-'+String(cases.length+1).padStart(3,'0');
+ cases.push({id,loc:$('iDet').value.slice(0,34),img:'lake',type:$('iType').value,org:$('iTo').value,st:['n','รอดำเนินการ/คัดกรอง'],by:$('iVol').value});
+ if(fileURL)custom[id]=fileURL;
+ log.unshift({t:now(),c:id,d:'ออก Case ID ใหม่จากแบบบันทึกกระดาษ — '+$('iAct').value,k:''});renderCases()});
+renderCases();
+
+/* ---------- page 4 ---------- */
+const meetings=[
+ {last:'ตัวอย่าง: ประชุม Core Team ครั้งที่ 4 • สรุปมติและมอบหมายงาน',ok:'บันทึกรายงานการประชุมและผู้รับผิดชอบเรียบร้อย (ข้อมูลจำลอง)',tasks:[
+  {t:'ปรับปรุงแสงสว่าง & พื้นที่รกร้าง ซอยบางเตย',o:'ผู้รับผิดชอบที่เสนอ: กองช่าง เทศบาลตำบลศาลายา',s:['g','กำลังดำเนินการ (กำหนด 25 ธ.ค. 69)'],x:'ร่วมกับ: อสม. และผู้นำชุมชน'},
+  {t:'ตรวจประเมินร้านค้าและติดตราสัญลักษณ์ (3 ร้านที่เหลือ)',o:'ผู้รับผิดชอบที่เสนอ: เทศบาล + อสม. ผู้ประสานงานหลัก + สภาเด็กฯ',s:['y','รอตรวจประเมิน (กำหนด 30 ธ.ค. 69)']},
+  {t:'ประสานความร่วมมือคลินิกฟุตบอลกับเครือข่าย ม.มหิดล',o:'ผู้รับผิดชอบที่เสนอ: Core Team + รพ.สต.',s:['n','ข้อเสนอความร่วมมือ (รอยืนยัน)']},
+  {t:'ประเมินความปลอดภัยจุดเสี่ยงใต้สะพาน & ซอยเปลี่ยว',o:'ผู้รับผิดชอบที่เสนอ: เทศบาล + นักสังคมสงเคราะห์',s:['b','ส่งต่อประสานงาน (กำหนด 22 ธ.ค. 69)']}]},
+ {last:'ตัวอย่าง: Case Conference • จำกัดสิทธิ์เฉพาะทีมสหวิชาชีพ',ok:'บันทึกเฉพาะข้อมูลขั้นต่ำ (Minimal Dataset) • แยกจากการประชุม Core Team',tasks:[
+  {t:'ประเมินความปลอดภัยผู้แจ้งและติดตามกรณี CASE-SLY-003',o:'ผู้รับผิดชอบที่เสนอ: นักสังคมสงเคราะห์ / เจ้าหน้าที่สวัสดิการสังคม',s:['b','ส่งต่อประสานงาน']},
+  {t:'ประสานหน่วยงานสนับสนุนตามความจำเป็น',o:'พมจ.นครปฐม • สำนักงานยุติธรรมจังหวัด • สำนักงานคุ้มครองพยาน (เฉพาะกรณีเข้าเงื่อนไขตามกฎหมาย)',s:['n','ตามภารกิจและความจำเป็น']}]}];
+let mSel=0;
+function renderMeet(){const m=meetings[mSel];
+ document.querySelectorAll('#mt button').forEach((b,i)=>b.classList.toggle('on',i===mSel));
+ $('mLast').innerHTML=`<b>${esc(m.last)}</b><br><span style="color:var(--green)">✔</span> ${esc(m.ok)}`;
+ $('tasks').innerHTML=m.tasks.map(t=>`<div class="tc"><b>${esc(t.t)}</b>${esc(t.o)}<br><span class="st ${t.s[0]}">${esc(t.s[1])}</span>${t.x?'<br>'+esc(t.x):''}</div>`).join('')}
+$('mt').addEventListener('click',e=>{const b=e.target.closest('button');if(b){mSel=[...b.parentNode.children].indexOf(b);renderMeet()}});
+renderMeet();
+const kpis=[
+ {t:'ด้านร้านค้า',p:'เข้าร่วมมาตรการ 6 / สำรวจ 6 ร้าน',v:100,c:'var(--green)',n:'<span style="color:var(--green)">●</span> ติดตราสัญลักษณ์ 3 &nbsp; <span style="color:var(--yellow)">●</span> รอติดตรา 2<br><span style="color:#aaa">●</span> รอตรวจสอบข้อมูล 1 • ผ่านการติดตามตามเกณฑ์ 3'},
+ {t:'ด้านพื้นที่ (จุดเสี่ยง)',p:'แก้ไขแล้ว 4 / สำรวจ 6 จุด',v:66.7,c:'var(--yellow)',n:'ได้รับมอบหมาย 6 จุด • แก้ไขแล้ว 4 จุด<br>⏳ คงค้าง 2 จุด'},
+ {t:'ด้านการทำงาน',p:'ดำเนินการแล้ว 9 / มอบหมาย 14 งาน',v:64,c:'var(--teal)',n:'คงค้าง 5 งาน • ระยะเวลาดำเนินงานเฉลี่ย 9 วัน'},
+ {t:'ด้านเด็กและกิจกรรม (ไม่นับซ้ำ)',p:'เข้าร่วมจริง 72 คน / เป้าหมาย 61–100 คน',v:72,c:'var(--teal)',n:'ผู้สนใจ 95 คน • เข้าร่วมต่อเนื่อง 48 คน<br>⚽ กีฬา 38 • 🎨 Workshop 22 • 💡 ทักษะชีวิต 12'},
+ {t:'ด้านการคุ้มครองผู้แจ้ง',p:'รับแจ้ง 12 เรื่อง',v:0,c:'',n:'คัดกรอง 12 • ส่งต่อ 8<br>ระยะเวลาตอบสนองเฉลี่ย 2 วัน'},
+ {t:'ด้านการเงิน',p:'ใช้จริง 118,200 / ตามแผน 275,450 บาท',v:42.9,c:'var(--blue)',n:'หลักฐานการเบิกจ่ายครบ 21/21 รายการ<br>ผลผลิตที่ตรวจรับ 5 รายการ'}];
+$('kpis').innerHTML=kpis.map(k=>`<div class="kc"><b>${k.t}</b><b style="font-weight:600">${k.p}</b>${k.v?`<div class="bar"><i style="width:${k.v}%;background:${k.c}"></i></div>`:''}<div>${k.n}</div></div>`).join('');
+const partners=[
+ ['เทศบาลตำบลศาลายา','เคยพูดคุยเบื้องต้น','y','บทบาทที่เสนอ: เจ้าภาพบริหารเว็บไซต์ ประสานร้านค้า และจัดการพื้นที่ • ยังไม่ตกลงรับช่วงระบบ'],
+ ['รพ.สต. และ อสม.','รอยืนยันข้อตกลง','y','มีข้อมูลจากการพูดคุยและลงพื้นที่ • ยังต้องยืนยันข้อตกลงการดำเนินงานอย่างเป็นทางการ'],
+ ['โรงเรียนและครูพละ','ยังไม่ได้ติดต่อ','n','ยังไม่ได้ติดต่อเพื่อยืนยันการช่วยฝึกหรือประเมิน'],
+ ['มหาวิทยาลัยมหิดล (ด้านกีฬา)','ข้อเสนอความร่วมมือ','n','เสนอความร่วมมือด้านกีฬาและการพัฒนาทักษะ'],
+ ['สภาเด็กและเยาวชน','ภาคีที่เสนอ','n','เสนอให้ร่วมออกแบบตราสัญลักษณ์และจัดกิจกรรมสร้างสรรค์'],
+ ['หน่วยงานด้านสังคมและยุติธรรม','ประสานตามความจำเป็น','n','พมจ.นครปฐม • สำนักงานยุติธรรมจังหวัดนครปฐม • สำนักงานคุ้มครองพยาน (เฉพาะกรณีเข้าเงื่อนไข)']];
+$('partners').innerHTML=partners.map(p=>`<div class="prt"><b>${p[0]}</b><span class="st ${p[2]}">${p[1]}</span><small>${p[3]}</small></div>`).join('');
+const months=[['ยืนยันพื้นที่นำร่องและเจ้าภาพ','เริ่มจัดตั้ง Core Team','รวบรวมข้อมูล Baseline','กำหนดขอบเขตเว็บไซต์และสิทธิ์ข้อมูล'],['สำรวจและทบทวนข้อมูล','ประชุมมอบหมายงาน','พัฒนาเว็บไซต์สาธารณะต้นแบบ','เริ่มลงพื้นที่แก้ไขปัญหา'],['ติดตามผลการลงพื้นที่','ทดสอบระบบหลังบ้าน','เริ่มกิจกรรมส่งเสริมเด็กตามความพร้อม','วิเคราะห์ข้อจำกัดของการทำงาน'],['ทดสอบระบบรับแจ้งและความปลอดภัย','เปิดใช้เฉพาะฟังก์ชันที่ผ่านการตรวจความพร้อม','ติดตาม KPI และปรับปรุงการดำเนินงาน'],['ติดตามและปรับปรุงงานต่อเนื่อง','ดำเนินกิจกรรมชุมชน','สรุปผลการติดตามรายเดือน'],['ประเมินผล','ตรวจสอบงบและหลักฐาน','จัดทำรายงาน','วางแผนส่งมอบระบบ (ซอร์สโค้ด คู่มือ สิทธิ์ผู้ดูแล อบรมเจ้าหน้าที่)']];
+$('months').innerHTML=months.map((m,i)=>`<div class="mo"><b>เดือน ${i+1}</b><span>${m.join(' • ')}</span></div>`).join('');
+}
+</script>
+</body>
+</html>
